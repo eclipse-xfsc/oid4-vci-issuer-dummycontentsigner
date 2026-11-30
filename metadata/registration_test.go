@@ -1,10 +1,54 @@
 package metadata
 
 import (
+	"regexp"
 	"testing"
 
 	"github.com/eclipse-xfsc/oid4-vci-issuer-dummycontentsigner/tenant"
 )
+
+// OID4VCI 1.0, cryptographic_binding_methods_supported: "jwk", "cose_key",
+// or "did:" followed by a DID method name.
+var didBindingMethod = regexp.MustCompile(`^did:[a-z0-9]+$`)
+
+func TestBuildRegistrationUsesValidBindingMethods(t *testing.T) {
+	registration := BuildRegistration(tenant.Config{
+		TenantID:             "tenant-a",
+		CredentialIssuer:     "https://tenant-a.example.org",
+		AuthorizationServers: []string{"https://tenant-a.example.org"},
+		CredentialEndpoint:   "https://tenant-a.example.org/api/credential",
+	})
+
+	for id, configuration := range registration.Issuer.CredentialConfigurationsSupported {
+		for _, method := range configuration.CryptographicBindingMethodsSupported {
+			if method != "jwk" && method != "cose_key" && !didBindingMethod.MatchString(method) {
+				t.Fatalf("%s: invalid cryptographic binding method %q", id, method)
+			}
+		}
+	}
+}
+
+func TestBuildRegistrationUsesLinkedDataSuitesForLdpVc(t *testing.T) {
+	registration := BuildRegistration(tenant.Config{
+		TenantID:             "tenant-a",
+		CredentialIssuer:     "https://tenant-a.example.org",
+		AuthorizationServers: []string{"https://tenant-a.example.org"},
+		CredentialEndpoint:   "https://tenant-a.example.org/api/credential",
+	})
+
+	configuration := registration.Issuer.CredentialConfigurationsSupported[CredentialIdentifier]
+	if configuration.Format != "ldp_vc" {
+		t.Fatalf("unexpected format: %s", configuration.Format)
+	}
+	// The signer secures ldp_vc credentials with JsonWebSignature2020 unless
+	// Ed25519Signature2020 is requested, which this module never does.
+	if got := configuration.CredentialSigningAlgValuesSupported; len(got) != 1 || got[0] != "JsonWebSignature2020" {
+		t.Fatalf("expected [JsonWebSignature2020], got %v", got)
+	}
+	if got := configuration.CryptographicBindingMethodsSupported; len(got) != 1 || got[0] != "jwk" {
+		t.Fatalf("expected [jwk], got %v", got)
+	}
+}
 
 func TestBuildRegistrationUsesTenantCoreData(t *testing.T) {
 	config := tenant.Config{
