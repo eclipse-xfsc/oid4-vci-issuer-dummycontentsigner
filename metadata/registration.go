@@ -50,12 +50,17 @@ var BaseRegistration = messaging.IssuerRegistration{
 			CredentialIdentifier: {
 				Format: "ldp_vc",
 
+				// The signer binds the credential to the jwk of the proof header
+				// (credentialSubject.id is its did:jwk). "did" alone is not a valid
+				// OID4VCI 1.0 value.
 				CryptographicBindingMethodsSupported: []string{
-					"did",
+					"jwk",
 				},
 
+				// OID4VCI 1.0, ldp_vc: Linked Data proof suite identifiers. The signer
+				// secures ldp_vc credentials with JsonWebSignature2020.
 				CredentialSigningAlgValuesSupported: []string{
-					"ES256",
+					"JsonWebSignature2020",
 				},
 
 				CredentialDefinition: &credential.CredentialDefinition{
