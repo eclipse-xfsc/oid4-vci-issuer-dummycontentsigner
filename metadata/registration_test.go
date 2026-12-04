@@ -25,8 +25,8 @@ func TestBuildRegistrationUsesTenantCoreData(t *testing.T) {
 	if registration.Issuer.CredentialEndpoint != config.CredentialEndpoint {
 		t.Fatalf("unexpected credential endpoint: %s", registration.Issuer.CredentialEndpoint)
 	}
-	if len(registration.Issuer.CredentialConfigurationsSupported) != 2 {
-		t.Fatalf("expected static credential metadata to remain available")
+	if len(registration.Issuer.CredentialConfigurationsSupported) != 6 {
+		t.Fatalf("expected both demo configurations and all four business configurations")
 	}
 }
 

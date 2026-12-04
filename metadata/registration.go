@@ -262,6 +262,20 @@ func BuildRegistration(
 		credentialConfigurations[id] = configuration
 	}
 	registration.Issuer.CredentialConfigurationsSupported = credentialConfigurations
+	for _, id := range BusinessCredentialTypes {
+		credentialConfigurations[id] = businessConfiguration(id)
+	}
+	for id, configuration := range credentialConfigurations {
+		// Clone nested schema data before adding this service's extension contract.
+		var cloned credential.CredentialConfiguration
+		encoded, _ := json.Marshal(configuration)
+		_ = json.Unmarshal(encoded, &cloned)
+		if cloned.Schema == nil {
+			cloned.Schema = map[string]interface{}{}
+		}
+		cloned.Schema["x-ocm-issuance-options"] = 1
+		credentialConfigurations[id] = cloned
+	}
 
 	registration.Request = common.Request{
 		TenantId:  tenantConfig.TenantID,

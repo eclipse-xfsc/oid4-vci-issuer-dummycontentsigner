@@ -58,6 +58,8 @@ func TestTypeMetadataEndpointUsesConfiguredSchemaEndpoint(t *testing.T) {
 		"https://tenant-a.example.org/schema/SD_JWT_DEVELOPER_CREDENTIAL",
 		nil,
 	)
+	req.Header.Set("x-tenantid", "tenant-a")
+	req.Header.Set("x-origin", "https://tenant-a.example.org")
 	recorder := httptest.NewRecorder()
 
 	mux.ServeHTTP(recorder, req)
@@ -80,7 +82,7 @@ func TestTypeMetadataEndpointUsesConfiguredSchemaEndpoint(t *testing.T) {
 	}
 }
 
-func TestTypeMetadataEndpointResolvesTenantsByHost(t *testing.T) {
+func TestTypeMetadataEndpointResolvesTenantFromGatewayHeaders(t *testing.T) {
 	registry := tenant.NewRegistry()
 
 	for _, host := range []string{"tenant-a.example.org", "tenant-b.example.org"} {
@@ -102,6 +104,8 @@ func TestTypeMetadataEndpointResolvesTenantsByHost(t *testing.T) {
 		"https://tenant-b.example.org/schema/SD_JWT_DEVELOPER_CREDENTIAL",
 		nil,
 	)
+	req.Header.Set("x-tenantid", "tenant-b.example.org")
+	req.Header.Set("x-origin", "https://tenant-b.example.org")
 	recorder := httptest.NewRecorder()
 	mux.ServeHTTP(recorder, req)
 

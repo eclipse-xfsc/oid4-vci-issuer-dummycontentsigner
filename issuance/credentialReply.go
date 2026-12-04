@@ -106,7 +106,13 @@ func originToDIDWeb(origin string) (string, error) {
 	if u.Hostname() == "" {
 		return "", fmt.Errorf("invalid origin: %s", origin)
 	}
-	return "did:web:" + u.Hostname(), nil
+	// A non-default HTTPS port is part of the did:web authority. Dropping it
+	// makes a peer issuer advertise another instance's verification key.
+	authority := u.Hostname()
+	if u.Port() != "" {
+		authority += "%3A" + u.Port()
+	}
+	return "did:web:" + authority, nil
 
 }
 
